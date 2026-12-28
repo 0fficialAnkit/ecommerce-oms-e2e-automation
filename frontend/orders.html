@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Orders - ShopOMS</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>My Orders</h2>
+      <div id="orders-msg" data-testid="orders-message"></div>
+      <div id="orders-list" data-testid="orders-list"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireAuth('customer');
+    renderNavbar();
+    const msg = document.getElementById('orders-msg');
+
+    async function loadOrders() {
+      const data = await apiFetch('/orders');
+      const container = document.getElementById('orders-list');
+      if (data.orders.length === 0) {
+        container.innerHTML = '<p>You have no orders yet.</p>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Order ID</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${data.orders
+              .map(
+                (o) => `
+              <tr data-testid="order-row-${o.id}">
+                <td>#${o.id}</td>
+                <td>₹${o.total_amount}</td>
+                <td data-testid="order-status-${o.id}"><strong>${o.status}</strong></td>
+                <td>${new Date(o.created_at).toLocaleString()}</td>
+                <td>
+                  ${
+                    ['PENDING_PAYMENT', 'CONFIRMED'].includes(o.status)
+                      ? `<button onclick="cancelOrder(${o.id})" data-testid="btn-cancel-order-${o.id}" class="btn-danger" style="margin-top:0;">Cancel</button>`
+                      : ''
+                  }
+                  ${
+                    o.status === 'DELIVERED'
+                      ? `<button onclick="returnOrder(${o.id})" data-testid="btn-return-order-${o.id}" class="btn-secondary" style="margin-top:0;">Return</button>`
+                      : ''
+                  }
+                </td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function cancelOrder(id) {
+      try {
+        await apiFetch(`/orders/${id}/cancel`, { method: 'POST' });
+        showAlert(msg, `Order #${id} cancelled and stock restored.`);
+        loadOrders();
+      } catch (err) {
+        showAlert(msg, err.message, true);
+      }
+    }
+
+    async function returnOrder(id) {
+      try {
+        await apiFetch(`/orders/${id}/return`, {
+          method: 'POST',
+          body: JSON.stringify({ reason: 'Not satisfied' }),
+        });
+        showAlert(msg, `Return requested for Order #${id}.`);
+      } catch (err) {
+        showAlert(msg, err.message, true);
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

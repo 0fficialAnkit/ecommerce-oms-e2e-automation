@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register - ShopOMS</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container auth-box">
+    <div class="card">
+      <h2>Create Account</h2>
+      <form id="register-form">
+        <label>Username</label>
+        <input type="text" id="username" data-testid="input-username" required />
+
+        <label>Email</label>
+        <input type="email" id="email" data-testid="input-email" required />
+
+        <label>Password (min 8 chars)</label>
+        <input type="password" id="password" data-testid="input-password" required />
+
+        <label>Role</label>
+        <select id="role" data-testid="select-role">
+          <option value="customer">Customer</option>
+          <option value="seller">Seller</option>
+        </select>
+
+        <button type="submit" data-testid="btn-register">Register</button>
+      </form>
+      <div id="msg" data-testid="auth-message"></div>
+      <p style="margin-top:14px;font-size:14px;">
+        Already have an account? <a href="/login.html" data-testid="link-login">Login</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    renderNavbar();
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.className = '';
+      msg.textContent = '';
+      try {
+        const data = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+            role: document.getElementById('role').value,
+          }),
+        });
+        saveSession(data.token, data.user);
+        redirectByRole(data.user);
+      } catch (err) {
+        showAlert(msg, err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

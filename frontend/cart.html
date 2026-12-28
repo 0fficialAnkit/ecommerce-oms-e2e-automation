@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cart & Wishlist - ShopOMS</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Shopping Cart</h2>
+      <div id="cart-msg" data-testid="cart-message"></div>
+      <div id="cart-container" data-testid="cart-container"></div>
+      <div style="margin-top:16px;">
+        <strong>Subtotal: ₹<span id="cart-subtotal" data-testid="cart-subtotal">0.00</span></strong>
+        <br />
+        <a href="/checkout.html" id="btn-proceed-checkout" data-testid="btn-proceed-checkout" class="btn btn-success">
+          Proceed to Checkout
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>My Wishlist</h2>
+      <div id="wishlist-container" data-testid="wishlist-container"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireAuth('customer');
+    renderNavbar();
+    const cartMsg = document.getElementById('cart-msg');
+
+    async function loadCart() {
+      const data = await apiFetch('/cart');
+      const container = document.getElementById('cart-container');
+      let subtotal = 0;
+
+      if (data.items.length === 0) {
+        container.innerHTML = '<p data-testid="empty-cart">Your cart is empty.</p>';
+        document.getElementById('btn-proceed-checkout').classList.add('hidden');
+      } else {
+        document.getElementById('btn-proceed-checkout').classList.remove('hidden');
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Price</th><th>Qty (1-10)</th><th>Total</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              ${data.items
+                .map((item) => {
+                  const lineTotal = Number(item.price) * item.quantity;
+                  subtotal += lineTotal;
+                  return `
+                    <tr data-testid="cart-row-${item.product_id}">
+                      <td>${item.name}</td>
+                      <td>₹${item.price}</td>
+                      <td>
+                        <input type="number" min="1" max="10" value="${item.quantity}"
+                          id="qty-${item.id}" data-testid="input-qty-${item.product_id}" style="width:75px;" />
+                        <button onclick="updateQty(${item.id}, ${item.product_id})" data-testid="btn-update-qty-${item.product_id}" style="margin-top:0;">
+                          Update
+                        </button>
+                      </td>
+                      <td>₹${lineTotal.toFixed(2)}</td>
+                      <td>
+                        <button onclick="removeItem(${item.id})" data-testid="btn-remove-cart-${item.product_id}" class="btn-danger" style="margin-top:0;">
+                          Remove
+                        </button>
+                      </td>
+                    </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>`;
+      }
+      document.getElementById('cart-subtotal').textContent = subtotal.toFixed(2);
+    }
+
+    async function updateQty(cartItemId, productId) {
+      const qty = parseInt(document.getElementById(`qty-${cartItemId}`).value, 10);
+      try {
+        await apiFetch(`/cart/${cartItemId}`, { method: 'PATCH', body: JSON.stringify({ quantity: qty }) });
+        showAlert(cartMsg, 'Cart quantity updated');
+        loadCart();
+      } catch (err) {
+        showAlert(cartMsg, err.message, true);
+      }
+    }
+
+    async function removeItem(cartItemId) {
+      await apiFetch(`/cart/${cartItemId}`, { method: 'DELETE' });
+      loadCart();
+    }
+
+    async function loadWishlist() {
+      const data = await apiFetch('/cart/wishlist');
+      const container = document.getElementById('wishlist-container');
+      if (data.items.length === 0) {
+        container.innerHTML = '<p>No items in wishlist.</p>';
+        return;
+      }
+      container.innerHTML = data.items
+        .map(
+          (w) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e5e7eb;" data-testid="wishlist-row-${w.product_id}">
+          <span>${w.name} — ₹${w.price}</span>
+          <button onclick="removeWishlist(${w.product_id})" data-testid="btn-remove-wishlist-${w.product_id}" class="btn-danger" style="margin-top:0;">Remove</button>
+        </div>`
+        )
+        .join('');
+    }
+
+    async function removeWishlist(productId) {
+      await apiFetch(`/cart/wishlist/${productId}`, { method: 'DELETE' });
+      loadWishlist();
+    }
+
+    loadCart();
+    loadWishlist();
+  </script>
+</body>
+</html>

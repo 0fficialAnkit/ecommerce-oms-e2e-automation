@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Seller Dashboard - ShopOMS</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Sales & Inventory Reports</h2>
+      <div id="reports-box" data-testid="reports-box">Loading reports...</div>
+    </div>
+
+    <div class="card">
+      <h2>Add New Product</h2>
+      <div id="seller-msg" data-testid="seller-message"></div>
+      <form id="add-product-form">
+        <div class="toolbar">
+          <div>
+            <label>Name</label>
+            <input type="text" id="prod-name" data-testid="input-prod-name" required />
+          </div>
+          <div>
+            <label>Category</label>
+            <input type="text" id="prod-category" data-testid="input-prod-category" value="Electronics" required />
+          </div>
+          <div>
+            <label>Price (₹)</label>
+            <input type="number" step="0.01" id="prod-price" data-testid="input-prod-price" required />
+          </div>
+          <div>
+            <label>Stock</label>
+            <input type="number" id="prod-stock" data-testid="input-prod-stock" required />
+          </div>
+        </div>
+        <label>Description</label>
+        <input type="text" id="prod-desc" data-testid="input-prod-desc" />
+        <button type="submit" data-testid="btn-add-product">Add Product</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Manage Products</h2>
+      <div id="seller-products" data-testid="seller-products"></div>
+    </div>
+
+    <div class="card">
+      <h2>Manage Orders</h2>
+      <div id="seller-orders" data-testid="seller-orders"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    requireAuth('seller');
+    renderNavbar();
+    const msg = document.getElementById('seller-msg');
+
+    async function loadReports() {
+      const r = await apiFetch('/orders/admin/reports');
+      document.getElementById('reports-box').innerHTML = `
+        <p>
+          <strong>Total Confirmed/Delivered Orders:</strong> <span data-testid="report-total-orders">${r.sales.totalOrders}</span> |
+          <strong>Total Revenue:</strong> ₹<span data-testid="report-total-revenue">${r.sales.totalRevenue}</span>
+        </p>
+        <p><strong>Low Stock Items (<= 10):</strong> ${r.lowStock.map((p) => `${p.name} (${p.stock})`).join(', ') || 'None'}</p>
+      `;
+    }
+
+    async function loadProducts() {
+      const data = await apiFetch('/products?limit=50');
+      document.getElementById('seller-products').innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+          <tbody>
+            ${data.products
+              .map(
+                (p) => `
+              <tr data-testid="seller-prod-row-${p.id}">
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.category}</td>
+                <td>₹${p.price}</td>
+                <td>${p.stock}</td>
+                <td>
+                  <button onclick="deleteProduct(${p.id})" data-testid="btn-delete-prod-${p.id}" class="btn-danger" style="margin-top:0;">Delete</button>
+                </td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadOrders() {
+      const data = await apiFetch('/orders');
+      document.getElementById('seller-orders').innerHTML = `
+        <table>
+          <thead><tr><th>Order ID</th><th>User ID</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody>
+            ${data.orders
+              .map(
+                (o) => `
+              <tr>
+                <td>#${o.id}</td>
+                <td>${o.user_id}</td>
+                <td>₹${o.total_amount}</td>
+                <td>${o.status}</td>
+                <td>
+                  <button onclick="updateOrderStatus(${o.id}, 'SHIPPED')" data-testid="btn-ship-${o.id}" style="margin-top:0;">Mark Shipped</button>
+                  <button onclick="updateOrderStatus(${o.id}, 'DELIVERED')" data-testid="btn-deliver-${o.id}" class="btn-success" style="margin-top:0;">Mark Delivered</button>
+                </td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>`;
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('prod-name').value,
+            category: document.getElementById('prod-category').value,
+            price: Number(document.getElementById('prod-price').value),
+            stock: Number(document.getElementById('prod-stock').value),
+            description: document.getElementById('prod-desc').value,
+          }),
+        });
+        showAlert(msg, 'Product added!');
+        e.target.reset();
+        loadProducts();
+        loadReports();
+      } catch (err) {
+        showAlert(msg, err.message, true);
+      }
+    });
+
+    async function deleteProduct(id) {
+      await apiFetch(`/products/${id}`, { method: 'DELETE' });
+      loadProducts();
+      loadReports();
+    }
+
+    async function updateOrderStatus(id, status) {
+      await apiFetch(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      loadOrders();
+      loadReports();
+    }
+
+    loadReports();
+    loadProducts();
+    loadOrders();
+  </script>
+</body>
+</html>

@@ -4,3 +4,4 @@ backend/.env
 target/
 *.log
 .DS_Store
+automation-tests/src/test/resources/config.properties
