@@ -485,6 +485,34 @@ a { color: #e2e8f0; }
 .product-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .price-tag { font-size: 19px; font-weight: 700; color: var(--lime); }
 
+/* Auth Split Layout */
+.auth-wrapper { max-width: 920px; margin: 44px auto; padding: 0 16px; }
+.auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  background: var(--surface);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 768px) { .auth-split { grid-template-columns: 1fr; } }
+
+.auth-showcase {
+  background: linear-gradient(155deg, #09090b 0%, #18181b 100%);
+  border-right: 1px solid var(--border);
+  color: #fff;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-showcase h2 { margin: 0 0 12px 0; font-size: 26px; }
+.auth-showcase ul { padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+.auth-form-panel { padding: 36px 32px; }
+.auth-form-panel h2 { margin-top: 0; font-size: 22px; }
+
 /* Inputs & Buttons */
 label { display: block; margin-top: 12px; font-weight: 600; font-size: 13px; color: #cbd5e1; }
 input, select, textarea {

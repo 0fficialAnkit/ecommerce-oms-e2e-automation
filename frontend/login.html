@@ -2,42 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Login - ShopOMS</title>
+  <title>Login - LootDrop.</title>
   <link rel="stylesheet" href="/css/styles.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
-  <div class="container auth-box">
-    <div class="card">
-      <h2>Login</h2>
-      <form id="login-form">
-        <label>Email</label>
-        <input type="email" id="email" data-testid="input-email" required />
 
-        <label>Password</label>
-        <input type="password" id="password" data-testid="input-password" required />
-
-        <button type="submit" data-testid="btn-login">Login with Password</button>
-      </form>
-
-      <hr style="margin:20px 0;border:none;border-top:1px solid #e5e7eb;" />
-
-      <h3>Or Login with OTP</h3>
-      <label>Email for OTP</label>
-      <input type="email" id="otp-email" data-testid="input-otp-email" />
-      <button type="button" id="btn-send-otp" data-testid="btn-send-otp" class="btn-secondary">Send OTP</button>
-
-      <div id="otp-box" class="hidden">
-        <label>Enter 6-Digit OTP</label>
-        <input type="text" id="otp-code" data-testid="input-otp-code" />
-        <button type="button" id="btn-verify-otp" data-testid="btn-verify-otp" class="btn-success">Verify OTP</button>
+  <div class="auth-wrapper">
+    <div class="auth-split">
+      <div class="auth-showcase">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,0.12);color:#fff;">Gaming Gear &amp; OMS</span>
+          <h2 style="margin-top:16px;">Welcome back to LootDrop.</h2>
+          <p style="color:#c7d2fe;font-size:14px;">
+            Fast, reliable shopping & order management with real-time inventory protection.
+          </p>
+          <ul>
+            <li>Instant search, filtering & wishlist</li>
+            <li>Smart coupons & free delivery above ₹2,000</li>
+            <li>Razorpay Test Mode & instant order tracking</li>
+            <li>Dedicated Customer & Seller dashboards</li>
+          </ul>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;">
+          Demo Customer: customer@demo.com / Customer@123<br />
+          Demo Seller: seller@demo.com / Seller@123
+        </div>
       </div>
 
-      <div id="msg" data-testid="auth-message"></div>
-      <p style="margin-top:14px;font-size:14px;">
-        New user? <a href="/register.html" data-testid="link-register">Register here</a>
-      </p>
+      <div class="auth-form-panel">
+        <h2>Sign In</h2>
+        <form id="login-form">
+          <label>Email Address</label>
+          <input type="email" id="email" data-testid="input-email" placeholder="you@example.com" required />
+
+          <label>Password</label>
+          <input type="password" id="password" data-testid="input-password" placeholder="Enter your password" required />
+
+          <button type="submit" data-testid="btn-login" class="btn-full">Login with Password</button>
+        </form>
+
+        <div style="margin:22px 0;display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:12px;">
+          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+          <span>OR SIGN IN WITH OTP</span>
+          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+        </div>
+
+        <label>Email for One-Time Password</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="email" id="otp-email" data-testid="input-otp-email" placeholder="Enter registered email" />
+          <button type="button" id="btn-send-otp" data-testid="btn-send-otp" class="btn-secondary" style="margin-top:6px;white-space:nowrap;">
+            Send OTP
+          </button>
+        </div>
+
+        <div id="otp-box" class="hidden" style="margin-top:8px;">
+          <label>Enter 6-Digit OTP</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="otp-code" data-testid="input-otp-code" placeholder="123456" />
+            <button type="button" id="btn-verify-otp" data-testid="btn-verify-otp" class="btn-success" style="margin-top:6px;white-space:nowrap;">
+              Verify OTP
+            </button>
+          </div>
+        </div>
+
+        <div id="msg" data-testid="auth-message"></div>
+        <p style="margin-top:18px;font-size:14px;text-align:center;color:#64748b;">
+          New to ShopOMS? <a href="/register.html" data-testid="link-register" style="color:#4f46e5;font-weight:600;">Create an account</a>
+        </p>
+      </div>
     </div>
   </div>
 

@@ -2,36 +2,57 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Register - ShopOMS</title>
+  <title>Create Account - LootDrop.</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
-  <div class="container auth-box">
-    <div class="card">
-      <h2>Create Account</h2>
-      <form id="register-form">
-        <label>Username</label>
-        <input type="text" id="username" data-testid="input-username" required />
 
-        <label>Email</label>
-        <input type="email" id="email" data-testid="input-email" required />
+  <div class="auth-wrapper">
+    <div class="auth-split">
+      <div class="auth-showcase">
+        <div>
+          <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">Join ShopOMS</span>
+          <h2 style="margin-top:16px;">Create your account</h2>
+          <p style="color:#c7d2fe;font-size:14px;">
+            Choose Customer to shop & track orders, or Seller to manage catalog & sales reports.
+          </p>
+          <ul>
+            <li>Unique email protection</li>
+            <li>Minimum 8-character password security</li>
+            <li>Role-based personalized dashboard</li>
+          </ul>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;">
+          100% Free Capstone E-Commerce Prototype
+        </div>
+      </div>
 
-        <label>Password (min 8 chars)</label>
-        <input type="password" id="password" data-testid="input-password" required />
+      <div class="auth-form-panel">
+        <h2>Register</h2>
+        <form id="register-form">
+          <label>Username</label>
+          <input type="text" id="username" data-testid="input-username" placeholder="e.g. AnkitKumar" required />
 
-        <label>Role</label>
-        <select id="role" data-testid="select-role">
-          <option value="customer">Customer</option>
-          <option value="seller">Seller</option>
-        </select>
+          <label>Email Address</label>
+          <input type="email" id="email" data-testid="input-email" placeholder="you@example.com" required />
 
-        <button type="submit" data-testid="btn-register">Register</button>
-      </form>
-      <div id="msg" data-testid="auth-message"></div>
-      <p style="margin-top:14px;font-size:14px;">
-        Already have an account? <a href="/login.html" data-testid="link-login">Login</a>
-      </p>
+          <label>Password (min 8 characters)</label>
+          <input type="password" id="password" data-testid="input-password" placeholder="At least 8 characters" required />
+
+          <label>Account Type</label>
+          <select id="role" data-testid="select-role">
+            <option value="customer">Customer (Shop & Order)</option>
+            <option value="seller">Seller (Manage Products & Reports)</option>
+          </select>
+
+          <button type="submit" data-testid="btn-register" class="btn-full">Create Account</button>
+        </form>
+        <div id="msg" data-testid="auth-message"></div>
+        <p style="margin-top:18px;font-size:14px;text-align:center;color:#64748b;">
+          Already have an account? <a href="/login.html" data-testid="link-login" style="color:#4f46e5;font-weight:600;">Sign in</a>
+        </p>
+      </div>
     </div>
   </div>
 
