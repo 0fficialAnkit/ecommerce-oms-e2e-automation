@@ -2,19 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Seller Dashboard - ShopOMS</title>
+  <title>Seller Dashboard - LootDrop.</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
   <div class="container">
-    <div class="card">
-      <h2>Sales & Inventory Reports</h2>
-      <div id="reports-box" data-testid="reports-box">Loading reports...</div>
+    <div id="reports-box" data-testid="reports-box" class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Loading...</div></div>
     </div>
 
     <div class="card">
-      <h2>Add New Product</h2>
+      <h2 style="margin-top:0;">Add New Product</h2>
       <div id="seller-msg" data-testid="seller-message"></div>
       <form id="add-product-form">
         <div class="toolbar">
@@ -24,7 +23,14 @@
           </div>
           <div>
             <label>Category</label>
-            <input type="text" id="prod-category" data-testid="input-prod-category" value="Electronics" required />
+            <select id="prod-category" data-testid="input-prod-category" required>
+              <option value="Monitors">Monitors</option>
+              <option value="Mice">Mice</option>
+              <option value="GPUs">GPUs</option>
+              <option value="CPUs">CPUs</option>
+              <option value="Headphones">Headphones</option>
+              <option value="Gaming Chairs">Gaming Chairs</option>
+            </select>
           </div>
           <div>
             <label>Price (₹)</label>
@@ -42,12 +48,12 @@
     </div>
 
     <div class="card">
-      <h2>Manage Products</h2>
+      <h2 style="margin-top:0;">Manage Products</h2>
       <div id="seller-products" data-testid="seller-products"></div>
     </div>
 
     <div class="card">
-      <h2>Manage Orders</h2>
+      <h2 style="margin-top:0;">Manage Orders</h2>
       <div id="seller-orders" data-testid="seller-orders"></div>
     </div>
   </div>
@@ -61,11 +67,20 @@
     async function loadReports() {
       const r = await apiFetch('/orders/admin/reports');
       document.getElementById('reports-box').innerHTML = `
-        <p>
-          <strong>Total Confirmed/Delivered Orders:</strong> <span data-testid="report-total-orders">${r.sales.totalOrders}</span> |
-          <strong>Total Revenue:</strong> ₹<span data-testid="report-total-revenue">${r.sales.totalRevenue}</span>
-        </p>
-        <p><strong>Low Stock Items (<= 10):</strong> ${r.lowStock.map((p) => `${p.name} (${p.stock})`).join(', ') || 'None'}</p>
+        <div class="kpi-card">
+          <div class="kpi-label">Confirmed / Delivered Orders</div>
+          <div class="kpi-value" data-testid="report-total-orders">${r.sales.totalOrders}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-value">₹<span data-testid="report-total-revenue">${r.sales.totalRevenue}</span></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Low Stock Alerts (&le; 10)</div>
+          <div style="font-size:13px;margin-top:8px;color:#b91c1c;">
+            ${r.lowStock.map((p) => `${p.name} (${p.stock})`).join(', ') || 'All stocked'}
+          </div>
+        </div>
       `;
     }
 
@@ -80,12 +95,12 @@
                 (p) => `
               <tr data-testid="seller-prod-row-${p.id}">
                 <td>${p.id}</td>
-                <td>${p.name}</td>
-                <td>${p.category}</td>
+                <td><strong>${p.name}</strong></td>
+                <td><span class="badge">${p.category}</span></td>
                 <td>₹${p.price}</td>
                 <td>${p.stock}</td>
                 <td>
-                  <button onclick="deleteProduct(${p.id})" data-testid="btn-delete-prod-${p.id}" class="btn-danger" style="margin-top:0;">Delete</button>
+                  <button onclick="deleteProduct(${p.id})" data-testid="btn-delete-prod-${p.id}" class="btn-danger" style="margin-top:0;padding:6px 12px;">Delete</button>
                 </td>
               </tr>`
               )
@@ -104,13 +119,13 @@
               .map(
                 (o) => `
               <tr>
-                <td>#${o.id}</td>
+                <td><strong>#${o.id}</strong></td>
                 <td>${o.user_id}</td>
                 <td>₹${o.total_amount}</td>
-                <td>${o.status}</td>
+                <td><span class="badge">${o.status}</span></td>
                 <td>
-                  <button onclick="updateOrderStatus(${o.id}, 'SHIPPED')" data-testid="btn-ship-${o.id}" style="margin-top:0;">Mark Shipped</button>
-                  <button onclick="updateOrderStatus(${o.id}, 'DELIVERED')" data-testid="btn-deliver-${o.id}" class="btn-success" style="margin-top:0;">Mark Delivered</button>
+                  <button onclick="updateOrderStatus(${o.id}, 'SHIPPED')" data-testid="btn-ship-${o.id}" style="margin-top:0;padding:6px 12px;">Mark Shipped</button>
+                  <button onclick="updateOrderStatus(${o.id}, 'DELIVERED')" data-testid="btn-deliver-${o.id}" class="btn-success" style="margin-top:0;padding:6px 12px;">Mark Delivered</button>
                 </td>
               </tr>`
               )

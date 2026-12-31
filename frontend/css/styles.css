@@ -565,6 +565,11 @@ button:disabled { background: #27272a; color: #71717a; cursor: not-allowed; }
 .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; align-items: start; }
 @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
 
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; color: #fff; }
+
 .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
 .toolbar > div { flex: 1; min-width: 160px; }
 
