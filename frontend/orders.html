@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>My Orders - ShopOMS</title>
+  <title>My Orders - LootDrop.</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
   <div class="container">
     <div class="card">
-      <h2>My Orders</h2>
+      <h2 style="margin-top:0;">My Orders & Tracking</h2>
       <div id="orders-msg" data-testid="orders-message"></div>
       <div id="orders-list" data-testid="orders-list"></div>
     </div>
@@ -21,11 +21,19 @@
     renderNavbar();
     const msg = document.getElementById('orders-msg');
 
+    function statusBadge(status) {
+      if (status === 'CONFIRMED') return `<span class="badge badge-green">${status}</span>`;
+      if (status === 'DELIVERED') return `<span class="badge badge-blue">${status}</span>`;
+      if (status === 'SHIPPED') return `<span class="badge badge-amber">${status}</span>`;
+      if (status === 'CANCELLED' || status === 'PAYMENT_FAILED') return `<span class="badge badge-red">${status}</span>`;
+      return `<span class="badge">${status}</span>`;
+    }
+
     async function loadOrders() {
       const data = await apiFetch('/orders');
       const container = document.getElementById('orders-list');
       if (data.orders.length === 0) {
-        container.innerHTML = '<p>You have no orders yet.</p>';
+        container.innerHTML = '<p style="color:#64748b;">You have no orders yet. <a href="/shop.html">Start shopping</a>.</p>';
         return;
       }
 
@@ -39,19 +47,19 @@
               .map(
                 (o) => `
               <tr data-testid="order-row-${o.id}">
-                <td>#${o.id}</td>
+                <td><strong>#${o.id}</strong></td>
                 <td>₹${o.total_amount}</td>
-                <td data-testid="order-status-${o.id}"><strong>${o.status}</strong></td>
+                <td data-testid="order-status-${o.id}">${statusBadge(o.status)}</td>
                 <td>${new Date(o.created_at).toLocaleString()}</td>
                 <td>
                   ${
                     ['PENDING_PAYMENT', 'CONFIRMED'].includes(o.status)
-                      ? `<button onclick="cancelOrder(${o.id})" data-testid="btn-cancel-order-${o.id}" class="btn-danger" style="margin-top:0;">Cancel</button>`
+                      ? `<button onclick="cancelOrder(${o.id})" data-testid="btn-cancel-order-${o.id}" class="btn-danger" style="margin-top:0;padding:6px 12px;">Cancel</button>`
                       : ''
                   }
                   ${
                     o.status === 'DELIVERED'
-                      ? `<button onclick="returnOrder(${o.id})" data-testid="btn-return-order-${o.id}" class="btn-secondary" style="margin-top:0;">Return</button>`
+                      ? `<button onclick="returnOrder(${o.id})" data-testid="btn-return-order-${o.id}" class="btn-secondary" style="margin-top:0;padding:6px 12px;">Return</button>`
                       : ''
                   }
                 </td>
