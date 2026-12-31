@@ -8,22 +8,33 @@
 <body>
   <div id="navbar" class="navbar"></div>
   <div class="container">
-    <div class="card">
-      <h2>Shopping Cart</h2>
-      <div id="cart-msg" data-testid="cart-message"></div>
-      <div id="cart-container" data-testid="cart-container"></div>
-      <div style="margin-top:16px;">
-        <strong>Subtotal: ₹<span id="cart-subtotal" data-testid="cart-subtotal">0.00</span></strong>
-        <br />
-        <a href="/checkout.html" id="btn-proceed-checkout" data-testid="btn-proceed-checkout" class="btn btn-success">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <h2 style="margin-top:0;">Shopping Cart</h2>
+          <div id="cart-msg" data-testid="cart-message" data-toast="true" style="display:none;"></div>
+          <div id="cart-container" data-testid="cart-container"></div>
+        </div>
+
+        <div class="card" id="wishlist-section">
+          <h2 style="margin-top:0;">Saved in Wishlist</h2>
+          <div id="wishlist-container" data-testid="wishlist-container"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Order Summary</h3>
+        <div style="display:flex;justify-content:space-between;margin:12px 0;">
+          <span style="color:#64748b;">Items Subtotal</span>
+          <strong>₹<span id="cart-subtotal" data-testid="cart-subtotal">0.00</span></strong>
+        </div>
+        <p style="font-size:13px;color:#64748b;">
+          Free delivery applies automatically on orders above ₹2,000. Coupons can be applied at checkout.
+        </p>
+        <a href="/checkout.html" id="btn-proceed-checkout" data-testid="btn-proceed-checkout" class="btn btn-amazon btn-full">
           Proceed to Checkout
         </a>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>My Wishlist</h2>
-      <div id="wishlist-container" data-testid="wishlist-container"></div>
     </div>
   </div>
 
@@ -33,13 +44,21 @@
     renderNavbar();
     const cartMsg = document.getElementById('cart-msg');
 
+    function handleThumbError(img, id) {
+      const step = Number(img.dataset.step || 0);
+      if (step === 0) { img.dataset.step = '1'; img.src = `/images/products/p${id}.jpeg`; }
+      else if (step === 1) { img.dataset.step = '2'; img.src = `/images/products/p${id}.png`; }
+      else if (step === 2) { img.dataset.step = '3'; img.src = `/images/products/p${id}.webp`; }
+      else { img.style.display = 'none'; }
+    }
+
     async function loadCart() {
       const data = await apiFetch('/cart');
       const container = document.getElementById('cart-container');
       let subtotal = 0;
 
       if (data.items.length === 0) {
-        container.innerHTML = '<p data-testid="empty-cart">Your cart is empty.</p>';
+        container.innerHTML = '<p data-testid="empty-cart" style="color:#64748b;">Your cart is empty. <a href="/shop.html">Browse products</a>.</p>';
         document.getElementById('btn-proceed-checkout').classList.add('hidden');
       } else {
         document.getElementById('btn-proceed-checkout').classList.remove('hidden');
@@ -55,18 +74,27 @@
                   subtotal += lineTotal;
                   return `
                     <tr data-testid="cart-row-${item.product_id}">
-                      <td>${item.name}</td>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                          <img src="/images/products/p${item.product_id}.jpg" alt="${item.name}"
+                            style="width:44px;height:44px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:2px;"
+                            onerror="handleThumbError(this, ${item.product_id})" />
+                          <strong>${item.name}</strong>
+                        </div>
+                      </td>
                       <td>₹${item.price}</td>
                       <td>
-                        <input type="number" min="1" max="10" value="${item.quantity}"
-                          id="qty-${item.id}" data-testid="input-qty-${item.product_id}" style="width:75px;" />
-                        <button onclick="updateQty(${item.id}, ${item.product_id})" data-testid="btn-update-qty-${item.product_id}" style="margin-top:0;">
-                          Update
-                        </button>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                          <input type="number" min="1" max="10" value="${item.quantity}"
+                            id="qty-${item.id}" data-testid="input-qty-${item.product_id}" style="width:70px;margin-top:0;" />
+                          <button onclick="updateQty(${item.id}, ${item.product_id})" data-testid="btn-update-qty-${item.product_id}" style="margin-top:0;padding:8px 12px;">
+                            Update
+                          </button>
+                        </div>
                       </td>
-                      <td>₹${lineTotal.toFixed(2)}</td>
+                      <td><strong>₹${lineTotal.toFixed(2)}</strong></td>
                       <td>
-                        <button onclick="removeItem(${item.id})" data-testid="btn-remove-cart-${item.product_id}" class="btn-danger" style="margin-top:0;">
+                        <button onclick="removeItem(${item.id})" data-testid="btn-remove-cart-${item.product_id}" class="btn-danger" style="margin-top:0;padding:8px 12px;">
                           Remove
                         </button>
                       </td>
@@ -77,6 +105,7 @@
           </table>`;
       }
       document.getElementById('cart-subtotal').textContent = subtotal.toFixed(2);
+      refreshCartBadge();
     }
 
     async function updateQty(cartItemId, productId) {
@@ -99,18 +128,33 @@
       const data = await apiFetch('/cart/wishlist');
       const container = document.getElementById('wishlist-container');
       if (data.items.length === 0) {
-        container.innerHTML = '<p>No items in wishlist.</p>';
+        container.innerHTML = '<p style="color:#64748b;">No items in wishlist.</p>';
         return;
       }
       container.innerHTML = data.items
         .map(
           (w) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e5e7eb;" data-testid="wishlist-row-${w.product_id}">
-          <span>${w.name} — ₹${w.price}</span>
-          <button onclick="removeWishlist(${w.product_id})" data-testid="btn-remove-wishlist-${w.product_id}" class="btn-danger" style="margin-top:0;">Remove</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);" data-testid="wishlist-row-${w.product_id}">
+          <span><strong>${w.name}</strong> — ₹${w.price}</span>
+          <div style="display:flex;gap:8px;">
+            <button onclick="moveWishlistToCart(${w.product_id})" data-testid="btn-move-cart-${w.product_id}" class="btn-amazon" style="margin-top:0;padding:6px 12px;" ${w.stock === 0 ? 'disabled' : ''}>Move to Cart</button>
+            <button onclick="removeWishlist(${w.product_id})" data-testid="btn-remove-wishlist-${w.product_id}" class="btn-danger" style="margin-top:0;padding:6px 12px;">Remove</button>
+          </div>
         </div>`
         )
         .join('');
+    }
+
+    async function moveWishlistToCart(productId) {
+      try {
+        await apiFetch('/cart', { method: 'POST', body: JSON.stringify({ productId, quantity: 1 }) });
+        await apiFetch(`/cart/wishlist/${productId}`, { method: 'DELETE' });
+        showAlert(cartMsg, 'Moved from wishlist to cart!');
+        loadCart();
+        loadWishlist();
+      } catch (err) {
+        showAlert(cartMsg, err.message, true);
+      }
     }
 
     async function removeWishlist(productId) {
