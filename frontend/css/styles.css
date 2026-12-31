@@ -573,4 +573,12 @@ table { width: 100%; border-collapse: collapse; margin-top: 10px; }
 th, td { border-bottom: 1px solid var(--border); padding: 12px 10px; text-align: left; font-size: 14px; }
 th { font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 
+.razorpay-box {
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  background: rgba(30, 58, 138, 0.18);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
 .hidden { display: none; }
