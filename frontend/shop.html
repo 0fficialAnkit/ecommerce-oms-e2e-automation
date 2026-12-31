@@ -2,48 +2,145 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Shop - ShopOMS</title>
+  <title>LootDrop. — Pro Gaming Gear</title>
   <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px);
+      z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: #141418; border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+      max-width: 760px; width: 100%; display: grid; grid-template-columns: 1fr 1.1fr; overflow: hidden;
+      position: relative;
+    }
+    @media (max-width: 700px) { .modal-card { grid-template-columns: 1fr; } }
+    .modal-img-box {
+      background: #0a0a0d; display: flex; align-items: center; justify-content: center; padding: 28px;
+    }
+    .modal-img-box img { max-width: 100%; max-height: 260px; object-fit: contain; }
+    .modal-body { padding: 28px; }
+    .modal-close {
+      position: absolute; top: 12px; right: 14px; background: #27272a; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; margin: 0; padding: 0; font-size: 16px;
+    }
+  </style>
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
+
   <div class="container">
-    <div class="card">
-      <h2>Product Catalog</h2>
-      <div class="toolbar">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-grid">
         <div>
-          <label>Search</label>
-          <input type="text" id="search-input" data-testid="input-search" placeholder="Search products..." />
+          <h1 class="hero-title">Level Up Your Setup: Best Gaming Gear for 2027</h1>
+          <p class="hero-subtitle">
+            Pro-grade monitors, ultralight mice, RTX GPUs, CPUs, headsets, and ergonomic gaming chairs. Free delivery above ₹2,000 • Code <strong>SAVE10</strong> for 10% off.
+          </p>
         </div>
-        <div>
-          <label>Category</label>
-          <select id="category-select" data-testid="select-category">
-            <option value="">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Fashion">Fashion</option>
-          </select>
-        </div>
-        <div>
-          <label>Sort By</label>
-          <select id="sort-select" data-testid="select-sort">
-            <option value="newest">Newest</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-          </select>
-        </div>
-        <div>
-          <button id="btn-search" data-testid="btn-search">Search</button>
+        <div class="hero-visual">
+          <div class="hero-glow"></div>
+          <img id="hero-img" alt="Featured Gaming Gear" />
         </div>
       </div>
-      <div id="shop-msg" data-testid="shop-message"></div>
-    </div>
 
-    <div id="products-grid" class="grid" data-testid="products-grid"></div>
+      <!-- 3-Card Featured Strip (click opens product details) -->
+      <div id="featured-strip" class="featured-strip" data-testid="featured-strip"></div>
+    </section>
 
-    <div style="display:flex;justify-content:center;gap:12px;margin-top:20px;">
-      <button id="btn-prev" data-testid="btn-prev-page" class="btn-secondary">Prev</button>
-      <span id="page-info" data-testid="page-info" style="align-self:center;font-weight:600;">Page 1</span>
-      <button id="btn-next" data-testid="btn-next-page" class="btn-secondary">Next</button>
+    <!-- Full Interactive Gaming Catalog -->
+    <section id="catalog" style="padding-top:28px;">
+      <div class="catalog-bar">
+        <div class="category-pills">
+          <button type="button" class="cat-pill active" onclick="filterCategory('', this)">All</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('Headphones', this)">Headphones</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('Mice', this)">Mice</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('Monitors', this)">Monitors</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('GPUs', this)">GPUs</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('CPUs', this)">CPUs</button>
+          <button type="button" class="cat-pill" onclick="filterCategory('Gaming Chairs', this)">Gaming Chairs</button>
+        </div>
+
+        <select id="sort-select" class="sort-select" data-testid="select-sort" onchange="currentPage=1; loadProducts();">
+          <option value="newest">Sort: Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div id="shop-msg" data-testid="shop-message" data-toast="true" style="display:none;"></div>
+
+      <div id="products-grid" class="grid" data-testid="products-grid"></div>
+
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:26px;">
+        <button id="btn-prev" data-testid="btn-prev-page" class="btn-outline">Previous</button>
+        <span id="page-info" data-testid="page-info" style="align-self:center;font-weight:600;font-size:14px;">Page 1</span>
+        <button id="btn-next" data-testid="btn-next-page" class="btn-outline">Next</button>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" style="padding-top:44px;">
+      <div class="card">
+        <h2 style="margin-top:0;">About LootDrop.</h2>
+        <p style="color:#94a3b8;font-size:14.5px;line-height:1.7;margin:0;">
+          LootDrop. is built for gamers and creators who demand zero-compromise hardware—from 240Hz IPS monitors and ultralight wireless mice to flagship GPUs, CPUs, and ergonomic chairs. Every order is backed by atomic inventory protection, Razorpay Test Mode checkout, and a 7-day hassle-free return window.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" style="padding-top:16px;padding-bottom:32px;">
+      <div class="card">
+        <h2 style="margin-top:0;">Contact &amp; Support</h2>
+        <form id="contact-form">
+          <div class="toolbar">
+            <div>
+              <label>Your Name</label>
+              <input type="text" id="contact-name" placeholder="Ankit Kumar" required />
+            </div>
+            <div>
+              <label>Email</label>
+              <input type="email" id="contact-email" placeholder="you@example.com" required />
+            </div>
+          </div>
+          <label>Message</label>
+          <textarea id="contact-message" rows="3" placeholder="Need help with an order or gaming gear?" required></textarea>
+          <button type="submit" class="btn-amazon">Send Message</button>
+        </form>
+        <div id="contact-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="product-modal" class="modal-backdrop hidden" data-testid="product-modal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal()" data-testid="btn-close-modal">&times;</button>
+      <div class="modal-img-box">
+        <img id="modal-img" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span id="modal-cat" class="badge"></span>
+        <h2 id="modal-title" style="margin:10px 0 6px 0;" data-testid="modal-title"></h2>
+        <div class="stars" style="margin-bottom:10px;">★★★★★ <span style="color:#94a3b8;font-size:12px;">(4.9 Verified Gamers)</span></div>
+        <p id="modal-desc" style="color:#cbd5e1;font-size:14px;line-height:1.6;" data-testid="modal-desc"></p>
+        <div style="display:flex;align-items:center;gap:14px;margin:16px 0;">
+          <span class="price-tag" style="font-size:24px;">₹<span id="modal-price"></span></span>
+          <span id="modal-stock-badge"></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="number" id="modal-qty" min="1" max="10" value="1" style="width:80px;margin-top:0;" data-testid="modal-qty" />
+          <button type="button" id="modal-add-cart" class="btn-amazon" style="flex:1;margin-top:0;" data-testid="modal-add-cart">
+            Add to Cart
+          </button>
+          <button type="button" id="modal-add-wishlist" class="btn-outline" style="margin-top:0;" data-testid="modal-add-wishlist">
+            ♥
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -53,38 +150,155 @@
     renderNavbar();
 
     let currentPage = 1;
-    const limit = 6;
+    let currentCategory = '';
+    let currentSearch = '';
+    const limit = 8;
+    let productsCache = [];
+    let wishlistIds = new Set();
     const shopMsg = document.getElementById('shop-msg');
 
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('q')) {
+      currentSearch = urlParams.get('q');
+      const navSearch = document.getElementById('nav-search-input');
+      if (navSearch) navSearch.value = currentSearch;
+    }
+
+    window.triggerCatalogSearch = function (val) {
+      currentSearch = val;
+      currentPage = 1;
+      loadProducts();
+    };
+
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach((el) => el.classList.remove('active'));
+      btn.classList.add('active');
+      currentPage = 1;
+      loadProducts();
+    }
+
+    function handleImgError(img, id) {
+      const step = Number(img.dataset.step || 0);
+      if (step === 0) { img.dataset.step = '1'; img.src = `/images/products/p${id}.jpeg`; }
+      else if (step === 1) { img.dataset.step = '2'; img.src = `/images/products/p${id}.png`; }
+      else if (step === 2) { img.dataset.step = '3'; img.src = `/images/products/p${id}.webp`; }
+      else {
+        img.onerror = null;
+        img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`
+        );
+      }
+    }
+
+    function openProductModal(productId) {
+      const p = productsCache.find((item) => item.id === productId);
+      if (!p) return;
+
+      const img = document.getElementById('modal-img');
+      img.dataset.step = '0';
+      img.onerror = () => handleImgError(img, p.id);
+      img.src = `/images/products/p${p.id}.jpg`;
+
+      document.getElementById('modal-cat').textContent = p.category;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.description || 'Pro-grade gaming hardware.';
+      document.getElementById('modal-price').textContent = p.price;
+      document.getElementById('modal-qty').value = 1;
+      document.getElementById('modal-stock-badge').innerHTML =
+        p.stock === 0
+          ? '<span class="badge badge-red">Out of Stock</span>'
+          : `<span class="badge badge-green">In Stock (${p.stock})</span>`;
+
+      const addBtn = document.getElementById('modal-add-cart');
+      addBtn.disabled = p.stock === 0;
+      addBtn.onclick = async () => {
+        const qty = parseInt(document.getElementById('modal-qty').value, 10) || 1;
+        await addToCart(p.id, qty);
+        closeModal();
+      };
+      const modalWishBtn = document.getElementById('modal-add-wishlist');
+      modalWishBtn.classList.toggle('btn-wishlisted', wishlistIds.has(p.id));
+      modalWishBtn.onclick = async () => {
+        await toggleWishlist(p.id);
+        modalWishBtn.classList.toggle('btn-wishlisted', wishlistIds.has(p.id));
+      };
+
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+    }
+
+    async function loadFeatured() {
+      const data = await apiFetch('/products?limit=3');
+      const strip = document.getElementById('featured-strip');
+      strip.innerHTML = data.products
+        .slice(0, 3)
+        .map(
+          (p) => `
+          <div class="featured-mini-card" onclick="openProductModal(${p.id})" data-testid="featured-card-${p.id}">
+            <img src="/images/products/p${p.id}.jpg" alt="${p.name}" onerror="handleImgError(this, ${p.id})" />
+            <div>
+              <div class="featured-mini-cat">${p.category}</div>
+              <div class="featured-mini-title">${p.name}</div>
+              <div class="featured-mini-meta">
+                <span class="featured-mini-price">₹${p.price}</span>
+                <span class="stars">★★★★★</span>
+              </div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
     async function loadProducts() {
-      const q = document.getElementById('search-input').value;
-      const category = document.getElementById('category-select').value;
+      const q = currentSearch;
+      const category = currentCategory;
       const sort = document.getElementById('sort-select').value;
 
       const data = await apiFetch(
         `/products?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}&sort=${sort}&page=${currentPage}&limit=${limit}`
       );
+      productsCache = data.products;
       const grid = document.getElementById('products-grid');
       if (data.products.length === 0) {
-        grid.innerHTML = '<div class="card" data-testid="no-products">No products found.</div>';
+        grid.innerHTML = '<div class="card" data-testid="no-products">No gaming gear found.</div>';
       } else {
         grid.innerHTML = data.products
           .map(
             (p) => `
-          <div class="card" data-testid="product-card-${p.id}">
-            <h3 data-testid="product-name-${p.id}">${p.name}</h3>
-            <p style="font-size:13px;color:#6b7280;">${p.category} — ${p.description || ''}</p>
-            <p><strong>₹<span data-testid="product-price-${p.id}">${p.price}</span></strong></p>
-            <p>
-              Stock: <span data-testid="product-stock-${p.id}">${p.stock}</span>
-              ${p.stock === 0 ? '<span class="badge badge-red">Out of Stock</span>' : '<span class="badge badge-green">In Stock</span>'}
-            </p>
-            <button onclick="addToCart(${p.id})" data-testid="btn-add-cart-${p.id}" ${p.stock === 0 ? 'disabled' : ''}>
-              Add to Cart
-            </button>
-            <button onclick="addToWishlist(${p.id})" data-testid="btn-wishlist-${p.id}" class="btn-secondary">
-              Wishlist
-            </button>
+          <div class="product-card" style="cursor:pointer;" onclick="openProductModal(${p.id})" data-testid="product-card-${p.id}">
+            <div class="product-img-wrap">
+              <img
+                src="/images/products/p${p.id}.jpg"
+                alt="${p.name}"
+                class="product-img"
+                data-testid="product-img-${p.id}"
+                onerror="handleImgError(this, ${p.id})"
+              />
+              <button onclick="event.stopPropagation(); toggleWishlist(${p.id})" data-testid="btn-wishlist-${p.id}" class="wishlist-float ${wishlistIds.has(p.id) ? 'wishlisted' : ''}" title="Toggle Wishlist">
+                ♥
+              </button>
+            </div>
+            <div class="product-body">
+              <span class="product-cat">${p.category}</span>
+              <h3 class="product-title" data-testid="product-name-${p.id}">${p.name}</h3>
+              <div class="stars">★★★★★ <span style="color:#94a3b8;font-size:11px;">(4.9)</span></div>
+              <p class="product-desc">${p.description || ''}</p>
+              <div class="product-price-row">
+                <span class="price-tag">₹<span data-testid="product-price-${p.id}">${p.price}</span></span>
+                ${
+                  p.stock === 0
+                    ? '<span class="badge badge-red">Out of Stock</span>'
+                    : `<span class="badge badge-green">Stock: <span data-testid="product-stock-${p.id}">${p.stock}</span></span>`
+                }
+              </div>
+              <button onclick="event.stopPropagation(); addToCart(${p.id}, 1)" data-testid="btn-add-cart-${p.id}" class="btn-amazon btn-full" style="margin-top:0;" ${p.stock === 0 ? 'disabled' : ''}>
+                ${ICONS.cart} Add to Cart
+              </button>
+            </div>
           </div>`
           )
           .join('');
@@ -92,28 +306,44 @@
       document.getElementById('page-info').textContent = `Page ${currentPage} of ${Math.max(1, Math.ceil(data.total / limit))}`;
     }
 
-    async function addToCart(productId) {
+    async function addToCart(productId, quantity = 1) {
       try {
-        await apiFetch('/cart', { method: 'POST', body: JSON.stringify({ productId, quantity: 1 }) });
+        await apiFetch('/cart', { method: 'POST', body: JSON.stringify({ productId, quantity }) });
         showAlert(shopMsg, 'Added to cart!');
+        refreshCartBadge();
       } catch (err) {
         showAlert(shopMsg, err.message, true);
       }
     }
 
-    async function addToWishlist(productId) {
+    async function loadWishlistIds() {
       try {
-        await apiFetch('/cart/wishlist', { method: 'POST', body: JSON.stringify({ productId }) });
-        showAlert(shopMsg, 'Added to wishlist!');
+        const data = await apiFetch('/cart/wishlist');
+        wishlistIds = new Set(data.items.map((w) => w.product_id));
+      } catch {
+        wishlistIds = new Set();
+      }
+    }
+
+    async function toggleWishlist(productId) {
+      try {
+        const btn = document.querySelector(`[data-testid="btn-wishlist-${productId}"]`);
+        if (wishlistIds.has(productId)) {
+          await apiFetch(`/cart/wishlist/${productId}`, { method: 'DELETE' });
+          wishlistIds.delete(productId);
+          if (btn) btn.classList.remove('wishlisted');
+          showAlert(shopMsg, 'Removed from wishlist');
+        } else {
+          await apiFetch('/cart/wishlist', { method: 'POST', body: JSON.stringify({ productId }) });
+          wishlistIds.add(productId);
+          if (btn) btn.classList.add('wishlisted');
+          showAlert(shopMsg, 'Saved to wishlist!');
+        }
       } catch (err) {
         showAlert(shopMsg, err.message, true);
       }
     }
 
-    document.getElementById('btn-search').addEventListener('click', () => {
-      currentPage = 1;
-      loadProducts();
-    });
     document.getElementById('btn-prev').addEventListener('click', () => {
       if (currentPage > 1) {
         currentPage--;
@@ -125,7 +355,31 @@
       loadProducts();
     });
 
-    loadProducts();
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showAlert(document.getElementById('contact-msg'), 'Thanks! Our LootDrop. support squad received your message.');
+      e.target.reset();
+    });
+
+    loadWishlistIds().then(() => {
+      const heroImg = document.getElementById('hero-img');
+      if (heroImg) {
+        heroImg.onerror = () => handleImgError(heroImg, 0);
+        heroImg.src = '/images/products/p0.jpg';
+      }
+      loadFeatured();
+      loadProducts();
+    });
+
+    // Sync wishlist heart states if user navigates back from Cart/Wishlist via browser Back button
+    window.addEventListener('pageshow', () => {
+      loadWishlistIds().then(() => {
+        document.querySelectorAll('[data-testid^="btn-wishlist-"]').forEach((btn) => {
+          const id = Number(btn.getAttribute('data-testid').replace('btn-wishlist-', ''));
+          btn.classList.toggle('wishlisted', wishlistIds.has(id));
+        });
+      });
+    });
   </script>
 </body>
 </html>
